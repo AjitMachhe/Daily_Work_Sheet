@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { Search, Calendar, User, RotateCcw } from 'lucide-react';
 
+import { exportWorkLogToPdf } from '../lib/exportWorkLogPdf';
+import { Search, Calendar, User, RotateCcw, FileDown } from 'lucide-react';
+
 export default function ManagerDashboard() {
   const [logs, setLogs] = useState([]);
   const [users, setUsers] = useState([]);
@@ -126,6 +129,29 @@ export default function ManagerDashboard() {
           {filteredLogs.map((log) => (
             <div key={log.id} className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
               <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+  <span className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-1 rounded-md">
+    Date: {new Date(log.log_date + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+  </span>
+  <button
+    onClick={() =>
+      exportWorkLogToPdf({
+        logDate: log.log_date,
+        userName: log.user_name,
+        designation: log.designation,
+        slot1: log.slot_1_work,
+        slot2: log.slot_2_work,
+        slot3: log.slot_3_work,
+        companyName: orgSettings?.company_name,
+        logoUrl: orgSettings?.logo_url,
+      })
+    }
+    className="inline-flex items-center gap-1 text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-md transition"
+    title="Export this log to PDF"
+  >
+    <FileDown size={13} /> PDF
+  </button>
+</div>
                 <div className="flex items-center gap-3">
                   <span className="font-semibold text-sm text-slate-900">{log.user_name}</span>
                   <span className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-full font-medium">
